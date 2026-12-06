@@ -15,7 +15,7 @@ class Exercise(db.Model):
 
     workout_exercises = db.relationship("WorkoutExercise", back_populates="exercise", cascade="all, delete-orphan")
     @validates("name")
-    def validate_name(self, key, name):
+    def validate_name(self, key, value):
         if not value or not value.strip():
             raise ValueError("Exercise name cannot be empty.")
         return value.strip()
@@ -40,7 +40,7 @@ class Workout(db.Model):
 
     workout_exercises = db.relationship("WorkoutExercise", back_populates="workout", cascade="all, delete-orphan")
     @validates("duration_minutes")
-    def validate_duration_minutes(self, key, value):
+    def validate_duration(self, key, value):
         if  value <= 0:
             raise ValueError("Workout duration must be greater than zero")
         return value
