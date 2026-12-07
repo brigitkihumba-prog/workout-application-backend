@@ -2,7 +2,7 @@ from flask import Flask, make_response, request
 from flask_migrate import Migrate
 
 from server.models import *
-from server.schema import ExerciseSchema, WorkoutSchema, WorkoutExerciseSchema
+from server.schema import ExerciseSchema, WorkoutSchema, WorkoutExerciseSchema, ExcerciseDetailSchema, WorkoutSummarySchema
 from marshmallow import ValidationError
 
 app = Flask(__name__)
@@ -49,7 +49,7 @@ def get_exercise(id):
     if exercise is None:
         return make_response({"error": "Exercise not found"}, 404)
 
-    exercise_schema = ExerciseSchema()
+    exercise_schema = ExerciseDetailSchema()
 
     return make_response(exercise_schema.dump(exercise), 200)
 

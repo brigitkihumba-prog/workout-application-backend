@@ -8,6 +8,13 @@ class ExerciseSchema(Schema):
     equipment_needed = fields.Bool(required=True)
 
 
+class WorkoutSummarySchema(Schema):
+    id = fields.Int(dump_only=True)
+    date = fields.Date(required=True)
+    duration_minutes = fields.Int()
+    notes = fields.Str(allow_none=True)
+
+
 class WorkoutExerciseSchema(Schema):
     id = fields.Int(dump_only=True)
     workout_id = fields.Int(required=True)
@@ -29,6 +36,18 @@ class WorkoutSchema(Schema):
         validate=validate.Range(min=1)
     )
     notes = fields.Str(allow_none=True, load_default=None)
+    workout_exercises = fields.Nested(
+        WorkoutExerciseSchema,
+        many=True,
+        dump_only=True
+    )
+
+
+class ExerciseDetailSchema(Schema):
+    id = fields.Int(dump_only=True)
+    name = fields.Str()
+    category = fields.Str()
+    equipment_needed = fields.Bool()
     workout_exercises = fields.Nested(
         WorkoutExerciseSchema,
         many=True,
