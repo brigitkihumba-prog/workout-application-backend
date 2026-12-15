@@ -60,20 +60,24 @@ pipenv install
 pipenv shell
 
 # Database Setup
-The application uses SQLite to store workout and exercise information.
-
-After installing the project dependencies, apply the existing database migrations:
+The application uses SQLite to store workout and exercise information.After installing the project dependencies, apply the existing database migrations:
 - pipenv run flask --app server.app db upgrade
 
-This creates the database tables using the migration files included in the project.
-
-If changes are made to the database models during development, generate a new migration using:
+This creates the database tables using the migration files included in the project.If changes are made to the database models during development, generate a new migration using:
 - pipenv run flask --app server.app db migrate -m "Describe database changes"
 
 Then apply the migration:
 
 - pipenv run flask --app server.app db upgrade
+# Running the Application
+To start the Flask appplication,run:
 
+- '''bash
+pipenv run python -m server.app
+'''
+
+The application will run at:
+http://127.0.0.1:5555/
 # Seeding the Database
 The project includes a seed file that creates sample exercises, a sample workout, and workout exercise records.Run the following command from the project directory:
 
