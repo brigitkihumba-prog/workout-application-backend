@@ -42,7 +42,6 @@ class WorkoutSchema(Schema):
         dump_only=True
     )
 
-
 class ExerciseDetailSchema(Schema):
     id = fields.Int(dump_only=True)
     name = fields.Str()

@@ -1,9 +1,15 @@
 from flask import Flask, make_response, request
 from flask_migrate import Migrate
 
-from server.models import *
-from server.schema import ExerciseSchema, WorkoutSchema, WorkoutExerciseSchema, ExcerciseDetailSchema, WorkoutSummarySchema
 from marshmallow import ValidationError
+
+from server.models import db, Exercise, Workout, WorkoutExercise
+from server.schema import (
+    ExerciseSchema,
+    WorkoutSchema,
+    WorkoutExerciseSchema,
+    ExerciseDetailSchema
+)
 
 app = Flask(__name__)
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///app.db'
@@ -13,14 +19,14 @@ migrate = Migrate(app, db)
 
 db.init_app(app)
 
-# Define Routes here
+
 
 @app.route('/workouts', methods=['GET'])
 def get_workouts():
     workouts = Workout.query.all()
 
     workout_schema = WorkoutSchema(many=True)
-
+    
     return make_response(workout_schema.dump(workouts), 200)
 
 
@@ -35,12 +41,14 @@ def get_workout(id):
 
     return make_response(workout_schema.dump(workout), 200)
 
+
 @app.route('/exercises', methods=['GET'])
 def get_exercises():
     exercises = Exercise.query.all()
     exercise_schema = ExerciseSchema(many=True)
 
     return make_response(exercise_schema.dump(exercises), 200)
+
 
 @app.route('/exercises/<int:id>', methods=['GET'])
 def get_exercise(id):
@@ -53,25 +61,30 @@ def get_exercise(id):
 
     return make_response(exercise_schema.dump(exercise), 200)
 
+
 @app.route('/workouts', methods=['POST'])
 def create_workout():
-    workout_schema = WorkoutSchema()
+
     data = request.get_json(silent=True) or {}
+    workout_schema = WorkoutSchema()
 
     try:
         workout_data = workout_schema.load(data)
     except ValidationError as error:
         return make_response({"errors": error.messages}, 400)
+
     workout = Workout(**workout_data)
     db.session.add(workout)
     db.session.commit()
+
     return make_response(workout_schema.dump(workout), 201)
+
 
 @app.route('/exercises', methods=['POST'])
 def create_exercise():
-    exercise_schema = ExerciseSchema()
 
     data = request.get_json(silent=True) or {}
+    exercise_schema = ExerciseSchema()
 
     try:
         exercise_data = exercise_schema.load(data)
@@ -79,7 +92,7 @@ def create_exercise():
         return make_response({"errors": error.messages}, 400)
 
     exercise = Exercise(**exercise_data)
-
+    
     db.session.add(exercise)
     db.session.commit()
 
@@ -96,7 +109,8 @@ def delete_workout(id):
     db.session.delete(workout)
     db.session.commit()
 
-    return make_response({}, 200)
+    return make_response({}, 204)
+
 
 @app.route('/exercises/<int:id>', methods=['DELETE'])
 def delete_exercise(id):
@@ -108,7 +122,7 @@ def delete_exercise(id):
     db.session.delete(exercise)
     db.session.commit()
 
-    return make_response({}, 200)
+    return make_response({}, 204)
 
 
 @app.route('/workouts/<int:workout_id>/exercises/<int:exercise_id>/workout_exercises', methods=['POST'])
@@ -125,16 +139,20 @@ def add_exercise_to_workout(workout_id, exercise_id):
     data = request.get_json(silent=True) or {}
     data["workout_id"] = workout_id
     data["exercise_id"] = exercise_id
+
     workout_exercise_schema = WorkoutExerciseSchema()
 
     try:
         workout_exercise_data = workout_exercise_schema.load(data)
     except ValidationError as error:
         return make_response({"errors": error.messages}, 400)
-        workout_exercise = WorkoutExercise(**workout_exercise_data) 
+
+    workout_exercise = WorkoutExercise(**workout_exercise_data)
     db.session.add(workout_exercise)
     db.session.commit()
+
     return make_response(workout_exercise_schema.dump(workout_exercise), 201)
+
 
 if __name__ == '__main__':
     app.run(port=5555, debug=True)
